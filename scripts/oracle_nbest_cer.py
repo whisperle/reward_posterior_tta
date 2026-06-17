@@ -36,13 +36,15 @@ def main():
     per_sub_oracle = defaultdict(lambda: {N: [] for N in Ns})
     top1 = defaultdict(list)
     n_trials = 0
+    maxN = max(Ns)
     for subj, ref, hyps in _iter_items(args.cache_dir):
         n_trials += 1
-        if hyps:
-            top1[subj].append(cer(ref, hyps[0]))
+        # Compute each hypothesis's CER ONCE, then take running-min over prefixes for each N.
+        cers = [cer(ref, h) for h in hyps[:maxN]]
+        if cers:
+            top1[subj].append(cers[0])
         for N in Ns:
-            cand = hyps[:N]
-            per_sub_oracle[subj][N].append(min((cer(ref, h) for h in cand), default=1.0))
+            per_sub_oracle[subj][N].append(min(cers[:N], default=1.0))
 
     subs = sorted(per_sub_oracle)
     print(f"trials={n_trials}  subjects={len(subs)}\n")

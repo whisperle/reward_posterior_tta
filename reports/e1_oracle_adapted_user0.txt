@@ -1,0 +1,10 @@
+trials=1  subjects=1
+
+    N  oracle_CER(macro)  top1_CER(macro)
+   10              0.525            0.525
+   50              0.525            0.525
+  100              0.525            0.525
+  200              0.525            0.525
+
+VERDICT: KILL. Best oracle CER 0.525 at N=200 (> go_threshold 0.3). Reward re-weighting has little/no headroom.
+

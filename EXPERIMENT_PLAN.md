@@ -1,5 +1,11 @@
 # Detailed Experiment Plan — Reward-Posterior Test-Time Adaptation for Cross-Subject EMG Sequence Decoding
 
+> ⚠️ **SUPERSEDED by `EXPERIMENT_PLAN_v2.md` (2026-06-16).** Phases 0/0.5/0.6 were executed: Phase 0.5
+> = KILL (no N-best headroom → post-hoc reward re-ranking is structurally capped), Phase 0.6 = GO
+> (coarse hand-evidence transfers cross-user, AUC 0.994). v2 pivots from post-hoc re-ranking to
+> **pre-decode biosignal adaptation** + a **label-granularity transfer-gap** characterization. This v1
+> is kept for history. See also `reports/research_assessment_2026-06-16.md`.
+
 **Status:** execution-ready, fail-fast · **Prepared:** 2026-06-15 · **Primary target:** NeurIPS/ICLR/ICML main track ·
 **Fallbacks:** Interspeech / ICASSP / NeurIPS D&B / workshop.
 **Basis:** the user's `docs/EMG Reward Calibration Plan.md` + this session's verified deep-research (4 adversarial

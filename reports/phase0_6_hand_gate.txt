@@ -1,0 +1,16 @@
+Collecting SOURCE training frames (forced-aligned hand targets) ...
+  source frames: 3345779  (L=1944567 R=1401212)
+  epoch 1/5  train CE 0.1166
+  epoch 2/5  train CE 0.0590
+  epoch 3/5  train CE 0.0524
+  epoch 4/5  train CE 0.0491
+  epoch 5/5  train CE 0.0469
+
+Collecting HELD-OUT frames (cross-user) ...
+  held-out frames: 60099
+
+=== Phase 0.6 cross-user hand-evidence head ===
+  AUC(P(right)) = 0.994   accuracy = 0.976   (chance 0.50)
+  VERDICT: GO — R_hand is a real cross-user reward
+  saved hand-evidence head (teacher for E2) -> /scratch/cl6707/datasets/emg2qwerty/hand_head.pt
+

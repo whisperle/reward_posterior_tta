@@ -1,0 +1,24 @@
+trials=16  subjects=8
+
+    N  oracle_CER(macro)  top1_CER(macro)
+   10              0.512            0.512
+   50              0.511            0.512
+  100              0.511            0.512
+  200              0.511            0.512
+
+VERDICT: KILL. Best oracle CER 0.511 at N=200 (> go_threshold 0.3). Reward re-weighting has little/no headroom.
+
+============================================================
+ROBUSTNESS CHECK (beam-collapse confound) — appended 2026-06-16
+The 200-best from the standard LM beam are near-duplicates (2-11 char edits over ~3500),
+so we retested whether a more diverse decode surfaces hidden headroom.
+Re-decoded user0 session seg0 with NO LM + wider branching (max_labels=20, beam=200):
+    DIVERSE(no-LM): top1=0.563  oracle(N=200)=0.562   (still ~6-edit spread across 200 hyps)
+    LM-BEAM       : top1=0.533  oracle(N=200)=0.532
+=> Diverse decoding does NOT improve oracle CER (0.562 >= 0.532). No hidden headroom.
+   The cross-user acoustic model does not place the correct transcript near its top-N paths.
+
+VERDICT (Phase 0.5, confirmed): KILL — no N-best headroom (oracle CER ~0.51-0.56 >> 0.40 gate).
+Reward-posterior re-weighting cannot recover transcripts absent from the N-best.
+Per EXPERIMENT_PLAN.md §6: pivot to a decoding/oracle-gap study (the Phase 0.6 R_bio
+cross-user transfer result, AUC 0.994, remains the salvageable scientific contribution).
