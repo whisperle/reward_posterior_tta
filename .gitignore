@@ -25,3 +25,6 @@ slurm-*.out
 # OS / editor
 .DS_Store
 *.swp
+
+# Third-party clone (reproduce via git clone; ships large LFS checkpoints)
+external/
