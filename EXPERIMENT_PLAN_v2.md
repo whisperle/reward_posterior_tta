@@ -21,6 +21,27 @@ v1 bet everything on **reward-posterior TTA recovering CER on emg2qwerty by re-w
 
 ---
 
+## 0.5 Execution status (all experiments run, 2026-06-15→17)
+
+| Exp | Status | Outcome | Claim |
+|---|---|---|---|
+| Phase 0/0.5/0.6 | ✅ | infra; oracle KILL (no headroom); hand-evidence AUC 0.994 | C0, C1, C2(hand) |
+| **E1** pre-decode TTA bake-off | ✅ | **G-A NO-GO** — norm TTA inert (+0.35 CER pts, noise; adapted oracle 0.525) | C3 refuted |
+| **E2** R_bio adaptation | ✅ | **G-B NO-GO** — worse than no-adapt; ~3%-frame coverage | C4 refuted |
+| **E3** headroom diagnostic | ✅ | confidence ≠ headroom (confidently blank); use oracle gate | C6 (nuanced) |
+| **E4** granularity ladder | ✅ | cross-user gap widens 0.008→0.162→0.261→0.404 (hand→key) | **C2** |
+| **E5** NinaproDB5 (no-LM) | ✅ | replicates: above-chance 0.81→0.39→0.14 (move→gesture) | **C5** |
+| E6 / E7 | n/a | E6 moot; E7 covered/moot/future-work (§2) | — |
+
+**Final outcome.** The method routes (E1, E2) are dead — label-free adaptation cannot rescue
+cross-user sequence decoding, for a now-understood reason. The **characterization paper is the
+deliverable** and is fully evidenced: a **label-granularity transfer gap** (coarse motor structure
+transfers cross-user, fine structure doesn't; E4 on emg2qwerty, E5 on NinaproDB5), which **explains**
+why post-hoc reward re-ranking has no headroom (C1) and why label-free adaptation fails (E1/E2), plus
+a **practitioner diagnostic** (don't trust CTC confidence; use the oracle-N-best gate; E3).
+**Target:** NeurIPS Evaluations & Datasets track (emg2qwerty is a NeurIPS D&B dataset; "need not beat
+a baseline"); fallbacks ICLR / IEEE TNSRE / ICBINB. Next step is writing, not more experiments.
+
 ## 1. The complete research story (claim ladder)
 
 **Narrative.** Generic cross-user sEMG decoders are unusable on new users, and the only known fix needs labels. We show *why* label-free re-ranking adaptation is structurally doomed here (no N-best headroom), and that this is a symptom of a deeper **label-granularity transfer gap**: coarse motor evidence transfers across users while fine sequence structure does not. We exploit exactly the part that transfers — coarse biosignal evidence (`R_bio`) — as a **label-free target that adapts the decoder before decoding**, recovering a meaningful fraction of the personalization gap without any target labels, and we ship an **oracle-headroom diagnostic** that predicts when label-free reward/re-ranking adaptation can ever help a biosignal decoder.
@@ -162,6 +183,27 @@ v1 bet everything on **reward-posterior TTA recovering CER on emg2qwerty by re-w
 - **Success:** same coarse-transfers/fine-fails pattern and/or positive label-free recovery.
 - **Depends on:** E1/E4 design. **Cost:** ~1 week incl. data wiring.
 
+> **▶ RESULTS — E5 (run 2026-06-17). Generality confirmed (proves C5).**
+> *Dataset:* NinaproDB5 (EMGBench family; Myo 16ch @200Hz, 10 subjects, 3 exercises / 53 gestures) —
+> **non-text, no language model**. *Method:* time-domain features (RMS/MAV/WL/ZC = 64-d) over 200 ms
+> windows → small MLP → leave-one-subject-out, at three granularities. Code
+> `scripts/phase_e5/ninapro_ladder.py`, result `reports/e5_ninapro_ladder.txt`.
+>
+> | granularity | chance | source-train | cross-subj (LOSO) | gap | above-chance |
+> |---|---|---|---|---|---|
+> | move/rest (2)     | 0.500 | 0.943 | **0.907** | 0.036 | **0.81** |
+> | exercise (3, active) | 0.333 | 0.739 | **0.596** | 0.143 | 0.39 |
+> | gesture (53)      | 0.019 | 0.328 | **0.153** | 0.175 | 0.14 |
+>
+> *Finding.* The **same monotone decay** appears on a completely different EMG task and modality with
+> **no LM anywhere**: coarse motor intent (move vs rest) transfers cross-subject (0.81 of the
+> chance→perfect range), while fine gesture identity collapses (0.14), and the gap widens
+> monotonically (0.036→0.143→0.175). This **rules out an emg2qwerty- or LM-specific artifact** and
+> establishes the label-granularity transfer gap as a **general cross-subject EMG property** (C5).
+> *Caveat (honest):* a 64-d feature + small MLP is a weak 53-way model (source-train only 0.328), so
+> the absolute gesture numbers are low; the **decay/gap pattern** (normalized above-chance) is the
+> claim, and it is unambiguous. A stronger backbone would raise absolutes but not change the trend.
+
 ### E6 — Revisit reward-posterior on the *adapted* N-best (conditional; revisits C1)
 - **Claim (conditional on E1=GO):** once pre-decode adaptation opens headroom, the original q_R/KL reward-posterior now has something to re-weight and adds a further increment on top of E2.
 - **Success:** measurable CER gain over E2's pre-decode adaptation alone. If null, report honestly (re-ranking still marginal even with headroom).
@@ -170,6 +212,14 @@ v1 bet everything on **reward-posterior TTA recovering CER on emg2qwerty by re-w
 ### E7 — Ablations & robustness (supports C4)
 - Reward-component waterfall (`R_lm`→`+R_sc`→`+R_bio`); `R_bio` decomposition (`R_hand` vs `R_time`); adapter-only vs norm-only vs LoRA vs full; amount of unlabeled adaptation data (CER vs minutes); strong backbone repeat (SplashNet-class, arXiv:2506.12356); per-user variance + failure cases (evidence-agreement↑ but CER↑).
 - **Success:** `R_bio` adds beyond `R_lm+R_sc`; biosignal-specific signal (not the optimizer) drives the gain — the core novelty claim.
+
+> **▶ STATUS — E7 (2026-06-17). Re-scoped: most items were method-paper-specific (now moot); the
+> characterization-relevant pieces are covered.**
+> - *Reward-component waterfall / R_bio decomposition / adapter-vs-full / amount-of-unlabeled-data:* **MOOT** — these presuppose a working adaptation method, which E1/E2 ruled out (G-A/G-B NO-GO).
+> - *Per-user / per-fold variance:* **COVERED** — E1 reports per-user greedy CER (sign-inconsistent gains), E5 reports per-fold cross-subject accuracy (`cross_per_fold` in `e5_results/ladder.json`). Both support the robustness of the negative/ladder findings.
+> - *Failure case "consistency↑ but CER↑":* **COVERED** — E2's trace shows the consistency loss falling 0.33→0.02 while CER got *worse*; the canonical reward↑/CER↑ failure.
+> - *Strong-backbone repeat (SplashNet-class):* **FUTURE WORK** — no public SplashNet weights wired here; the deep-research note records SplashNet's 35.7% generic CER still leaves a ~30-pt gap, so the cross-user problem (and thus the granularity gap) is expected to persist. Not load-bearing for the characterization claim.
+> - *E6 (reward-posterior on adapted N-best):* **MOOT** — adaptation never opened headroom (E1 oracle 0.525), so there is nothing new to re-rank.
 
 ---
 

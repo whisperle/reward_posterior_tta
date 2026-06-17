@@ -1,0 +1,28 @@
+subjects: ['s1', 's10', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9']
+  s1: windows=28423 gestures=53
+  s10: windows=32831 gestures=53
+  s2: windows=32258 gestures=53
+  s3: windows=28787 gestures=53
+  s4: windows=32533 gestures=53
+  s5: windows=32589 gestures=53
+  s6: windows=32504 gestures=53
+  s7: windows=32710 gestures=53
+  s8: windows=32496 gestures=53
+  s9: windows=32491 gestures=53
+held=s1 done
+held=s10 done
+held=s2 done
+held=s3 done
+held=s4 done
+held=s5 done
+held=s6 done
+held=s7 done
+held=s8 done
+held=s9 done
+
+=== E5 NinaproDB5 cross-subject granularity ladder (LOSO mean) ===
+granularity           chance src_train crosssubj     gap
+move(2)                0.500     0.943     0.907   0.036
+exercise(3,active)     0.333     0.739     0.596   0.143
+gesture(53)            0.019     0.328     0.153   0.175
+
